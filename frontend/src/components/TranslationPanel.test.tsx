@@ -11,6 +11,18 @@ describe('TranslationPanel', () => {
     expect(screen.getByText('A')).toBeDefined()
   })
 
+  it('commits a stable sign only once even if rerendered with the same event object', () => {
+    const event = { type: 'prediction' as const, sign: 'A', confidence: 0.9, stable: true, commit: true }
+    const { rerender } = render(<TranslationPanel prediction={null} />)
+    rerender(<TranslationPanel prediction={event} />)
+    rerender(<TranslationPanel prediction={event} />)
+    rerender(<TranslationPanel prediction={event} />)
+
+    expect(screen.getByText('A')).toBeDefined()
+    expect(screen.queryByText('AA')).toBeNull()
+    expect(screen.queryByText('AAA')).toBeNull()
+  })
+
   it('supports space, delete and clear sentence controls', () => {
     render(<TranslationPanel prediction={{ type: 'prediction', sign: 'H', confidence: 0.9, stable: true, commit: true }} />)
     fireEvent.click(screen.getByRole('button', { name: 'Space' }))

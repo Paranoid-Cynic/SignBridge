@@ -33,6 +33,13 @@ class PredictionFrame(BaseModel):
     timestamp: float
 
 
+class TopPrediction(BaseModel):
+    """A single ranked (sign, confidence) candidate, for developer-mode diagnostics."""
+
+    sign: str
+    confidence: float
+
+
 class PredictionResponse(BaseModel):
     """Prediction response from WebSocket."""
 
@@ -44,6 +51,9 @@ class PredictionResponse(BaseModel):
     hands_detected: int | None = None
     timestamp: str | None = None
     message: str | None = None
+    # Developer-mode diagnostics (only populated when the client requests debug info).
+    handedness: list[str] | None = None
+    top_k: list[TopPrediction] | None = None
 
 
 class TranslationCreate(BaseModel):

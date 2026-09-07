@@ -11,7 +11,7 @@
 - Production WebSocket: PASS over WSS
 
 Current measured release: 22,369 processed RealSign samples across A–Z, SVC held-out accuracy
-0.9055 and macro F1 0.8968, 19 backend tests, 7 frontend unit tests, and 2 Playwright E2E tests.
+0.9055 and macro F1 0.8968, 36 backend tests, 13 frontend unit tests, and 2 Playwright E2E tests.
 See `FINAL_VERIFICATION.md` for the authoritative checklist and limitations. Free Render instances
 spin down after inactivity and can have a cold-start delay.
 
@@ -44,13 +44,15 @@ spin down after inactivity and can have a cold-start delay.
 - ✅ `backend/app/api/websocket.py` - WebSocket handler
 - ✅ `backend/pyproject.toml` - Python dependencies
 
-**Tests (4 files)**
+**Tests (6 files)**
 - ✅ `backend/tests/conftest.py` - Pytest fixtures
-- ✅ `backend/tests/test_api.py` - API integration tests (7 tests)
-- ✅ `backend/tests/test_mediapipe_service.py` - ML pipeline tests (6 tests)
-- ✅ `backend/tests/test_smoothing_service.py` - Smoothing logic tests (6 tests)
+- ✅ `backend/tests/test_api.py` - API integration tests (10 tests)
+- ✅ `backend/tests/test_mediapipe_service.py` - ML pipeline tests (7 tests)
+- ✅ `backend/tests/test_smoothing_service.py` - Smoothing logic tests (13 tests)
+- ✅ `backend/tests/test_model_service.py` - Model top-k prediction tests (4 tests)
+- ✅ `backend/tests/test_inference_service.py` - Handedness-swap disambiguation tests (2 tests)
 
-**Total Backend Tests:** 19
+**Total Backend Tests:** 36
 
 ### Frontend (React/TypeScript) ✅
 
@@ -89,10 +91,12 @@ spin down after inactivity and can have a cold-start delay.
 - ✅ `frontend/src/App.css` - Layout styles
 - ✅ `frontend/src/components/*.css` - Component styles (4 files)
 
-**Tests (3 files)**
+**Tests (5 files)**
 - ✅ `frontend/src/components/Header.test.tsx` - Component tests (2 tests)
-- ✅ `frontend/src/components/PredictionCard.test.tsx` - Component tests (2 tests)
-- ✅ `frontend/src/components/TranslationPanel.test.tsx` - Component tests (3 tests)
+- ✅ `frontend/src/components/PredictionCard.test.tsx` - Component tests (4 tests)
+- ✅ `frontend/src/components/TranslationPanel.test.tsx` - Component tests (4 tests)
+- ✅ `frontend/src/components/CameraPanel.test.tsx` - Frame-loop stability tests (2 tests)
+- ✅ `frontend/src/App.test.tsx` - Health-check re-render guard test (1 test)
 
 ### ML Pipeline (Python) ✅
 
@@ -250,11 +254,11 @@ signspeak-ai/
 
 | Component | Files | Lines | Tests |
 |-----------|-------|-------|-------|
-| Backend | 25 | ~2,500 | 19 |
-| Frontend | 30 | ~2,000 | 7 |
-| ML Pipeline | 5 | ~500 | Implicit |
+| Backend | 27 | ~2,700 | 36 |
+| Frontend | 32 | ~2,200 | 13 |
+| ML Pipeline | 6 | ~600 | Implicit |
 | E2E (Playwright) | 1 | ~50 | 2 |
-| **Total** | **60+** | **~5,000** | **28** |
+| **Total** | **60+** | **~5,500** | **51** |
 
 ## Build Phases Completed
 
@@ -287,8 +291,8 @@ signspeak-ai/
 - Artifact management
 
 ✅ **Phase 5: Integration & Testing** (Complete)
-- Unit tests (19 tests)
-- Component tests (2+ tests)
+- Unit tests (36 tests)
+- Component tests (13 tests)
 - API integration tests
 - Test fixtures
 - Pytest configuration
@@ -400,7 +404,7 @@ signspeak-ai/
 ✅ **Project is production-quality when:**
 1. ✅ All 60+ files created and organized
 2. ✅ Code follows best practices
-3. ✅ Tests pass (19+ backend, 2+ frontend)
+3. ✅ Tests pass (36 backend, 13 frontend, 2 Playwright)
 4. ✅ Docker image builds successfully
 5. ✅ Deployment docs complete
 6. ✅ Model can be trained and evaluated

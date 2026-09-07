@@ -58,6 +58,41 @@ class ModelService:
             logger.error(f"Error loading model: {e}")
             return False
 
+    def predict_topk(self, features: np.ndarray, k: int = 1) -> list[tuple[str, float]]:
+        """
+        Predict and return the top-k (label, confidence) pairs, most confident first.
+
+        Args:
+            features: Feature vector from normalized landmarks
+            k: Number of top predictions to return
+
+        Returns:
+            List of (label, confidence) tuples, empty if prediction is not possible.
+        """
+        if self.model is None:
+            logger.warning("Model not loaded")
+            return []
+
+        try:
+            # Validate feature dimension
+            expected = int((self.metadata or {}).get("feature_dimension", 126))
+            if len(features) != expected:
+                logger.warning(f"Invalid feature dimension: {len(features)}, expected {expected}")
+                return []
+
+            # Reshape for sklearn model
+            features_reshaped = features.reshape(1, -1)
+
+            proba = self.model.predict_proba(features_reshaped)[0]
+            classes = self.model.classes_
+            order = np.argsort(proba)[::-1][:k]
+
+            return [(str(classes[i]), float(proba[i])) for i in order]
+
+        except Exception as e:
+            logger.error(f"Error during prediction: {e}")
+            return []
+
     def predict(self, features: np.ndarray) -> tuple[str | None, float]:
         """
         Make a prediction.
@@ -68,29 +103,10 @@ class ModelService:
         Returns:
             Tuple of (predicted_label, confidence)
         """
-        if self.model is None:
-            logger.warning("Model not loaded")
+        top1 = self.predict_topk(features, k=1)
+        if not top1:
             return None, 0.0
-
-        try:
-            # Validate feature dimension
-            expected = int((self.metadata or {}).get("feature_dimension", 126))
-            if len(features) != expected:
-                logger.warning(f"Invalid feature dimension: {len(features)}, expected {expected}")
-                return None, 0.0
-
-            # Reshape for sklearn model
-            features_reshaped = features.reshape(1, -1)
-
-            # Predict
-            prediction = self.model.predict(features_reshaped)[0]
-            confidence = float(np.max(self.model.predict_proba(features_reshaped)))
-
-            return str(prediction), confidence
-
-        except Exception as e:
-            logger.error(f"Error during prediction: {e}")
-            return None, 0.0
+        return top1[0]
 
     def is_model_loaded(self) -> bool:
         """Check if model is loaded."""

@@ -12,7 +12,8 @@ Trained and evaluated on 2026-09-01. The deployable artifact is
 - Runtime: scikit-learn 1.6.1, random seed 42
 - Input: 126 normalized MediaPipe hand-landmark features
 - Output: one A–Z class plus an uncalibrated probability-like confidence
-- Default confidence threshold: 0.75
+- Commit confidence threshold: 0.50 (see "Confidence threshold and live gating" below); the
+  raw/display prediction is shown to the user regardless of confidence whenever a hand is detected
 
 Random Forest (300 trees) and SVC candidates were trained only on the 16,138-sample training split.
 Selection used validation macro F1; the 4,052-sample test split was evaluated once after selection.
@@ -35,9 +36,46 @@ Selection used validation macro F1; the 4,052-sample test split was evaluated on
 The full per-class report and confusion matrix are in `reports/metrics/` and
 `reports/figures/confusion_matrix.png`.
 
-At the 0.75 validation threshold, 88.34% of samples were accepted and accepted-sample accuracy was
-95.58%. This threshold is an operating choice, not a formal calibration guarantee. Below-threshold
-predictions are withheld; repeated above-threshold frames are temporally smoothed before commit.
+## Confidence threshold and live gating
+
+The application uses a two-level gate, tuned from a validation-set confidence sweep (see
+`reports/confidence_threshold_analysis.json`):
+
+- **Raw/display prediction**: the classifier's top sign and confidence are shown to the user
+  whenever MediaPipe detects a hand, at any confidence. This lets the user see what the model is
+  reading even before it is stable enough to commit (e.g. "Detected: I, Confidence: 45%").
+- **Commit threshold (`COMMIT_CONFIDENCE_THRESHOLD`, default 0.50)**: only frames at or above this
+  confidence count toward the temporal-stability window that actually commits a letter.
+
+0.75 (the value recorded in `artifacts/model_metadata.json` from the original training run) was too
+aggressive for live use: it discarded ~12% of validation frames, including many *correct*
+predictions in the 0.40-0.55 band (the documented letter "I" sample at 0.4496 confidence is one).
+0.50 keeps 94.0% of validation frames while raising kept-frame accuracy from 88.1% (no gate) to
+92.2%, and stays within the 0.50-0.55 range expected to work well for this classifier. This is an
+inference-layer operating choice, not a change to the trained model, and can be tuned via the
+`COMMIT_CONFIDENCE_THRESHOLD` environment variable without retraining.
+
+Temporal smoothing (a majority vote over a rolling window, default 7 frames / 5-of-7 to commit)
+tolerates brief noisy or low-confidence frames without discarding an otherwise-stable hold, and
+requires several consecutive no-hand/low-confidence frames (default 3) before considering a held
+gesture released -- this is what allows the same letter to be signed twice in a row (e.g. the
+double "L" in "HELLO") once genuinely released, while still preventing one held gesture from
+repeating ("AAAAA") for as long as it is held.
+
+## Handedness / mirroring robustness
+
+MediaPipe's Left/Right handedness label is derived purely from image pixel orientation and is known
+to flip under horizontal mirroring (verified directly: flipping a correctly-labeled RealSign
+training image with OpenCV inverts MediaPipe's reported handedness). Browsers/OSes vary in whether
+a webcam's raw frame is already mirrored, which the server cannot detect or control, and the
+project's own model card already flagged "mirrored-camera behavior" as a risk. Rather than guessing
+a single convention or blindly flipping incoming frames, `InferenceService.process_frame` evaluates
+the model on both the as-detected hand-slot placement and the swapped placement
+(`MediaPipeService.swap_hand_slots`) and keeps whichever the trained classifier is more confident
+about. This makes single/two-hand inference robust to the browser's mirroring convention without
+retraining or changing the offline feature representation used for training
+(`extract_realsign.py` and the live path both still call the same, unmodified
+`MediaPipeService.detect_landmarks` / `pad_landmarks_for_two_hands`).
 
 ## Intended use
 

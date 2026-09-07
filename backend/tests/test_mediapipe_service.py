@@ -60,3 +60,23 @@ def test_pad_landmarks_no_hands(mediapipe_service):
     features = mediapipe_service.pad_landmarks_for_two_hands(None, None)
     assert features.shape == (126,)
     assert np.allclose(features, 0)
+
+
+def test_swap_hand_slots_exchanges_halves(mediapipe_service):
+    """Swapping exchanges the Left (first 63) and Right (last 63) feature slots."""
+    feature_vector = np.concatenate([np.ones(63), np.full(63, 2.0)])
+    swapped = mediapipe_service.swap_hand_slots(feature_vector)
+
+    assert swapped.shape == (126,)
+    assert np.allclose(swapped[:63], 2.0)
+    assert np.allclose(swapped[63:], 1.0)
+
+
+def test_swap_hand_slots_is_its_own_inverse(mediapipe_service):
+    """Swapping twice returns the original vector."""
+    feature_vector = np.random.randn(126)
+    twice_swapped = mediapipe_service.swap_hand_slots(
+        mediapipe_service.swap_hand_slots(feature_vector)
+    )
+
+    assert np.allclose(twice_swapped, feature_vector)

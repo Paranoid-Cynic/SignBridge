@@ -3,6 +3,12 @@ import { useEffect } from 'react'
 import { useCamera } from '../hooks/useCamera'
 import './CameraPanel.css'
 
+// ~7 FPS. 10 FPS (100ms) is more than needed for stable-sign detection and adds unnecessary
+// CPU/network pressure on the Render free-tier instance; the framePending backpressure in
+// wsService already caps the *effective* rate to whatever the server can keep up with, so this
+// is just a conservative upper bound on the request rate.
+const FRAME_INTERVAL_MS = 143
+
 interface CameraPanelProps {
   onFrameCapture: (frameBase64: string) => void
   onActiveChange: (active: boolean) => void
@@ -20,7 +26,7 @@ export function CameraPanel({ onFrameCapture, onActiveChange }: CameraPanelProps
         if (frame) {
           onFrameCapture(frame)
         }
-      }, 100) // 10 FPS
+      }, FRAME_INTERVAL_MS)
 
       return () => clearInterval(interval)
     }

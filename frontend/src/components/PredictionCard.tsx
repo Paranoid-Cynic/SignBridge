@@ -5,9 +5,16 @@ import './PredictionCard.css'
 interface PredictionCardProps {
   prediction: PredictionEvent | null
   modelLoaded: boolean
+  devMode?: boolean
+  onToggleDevMode?: () => void
 }
 
-export function PredictionCard({ prediction, modelLoaded }: PredictionCardProps) {
+export function PredictionCard({
+  prediction,
+  modelLoaded,
+  devMode = false,
+  onToggleDevMode,
+}: PredictionCardProps) {
   if (!modelLoaded) {
     return (
       <div className="prediction-card">
@@ -22,24 +29,34 @@ export function PredictionCard({ prediction, modelLoaded }: PredictionCardProps)
 
   let statusText = 'Waiting...'
   let statusClass = 'status-waiting'
+  let statusHint = ''
   let signDisplay = '-'
   let confidenceDisplay = '-'
+  let committed = false
 
   if (!prediction) {
     statusText = 'No prediction'
   } else if (prediction.type === 'no_hand') {
     statusText = 'No hand detected'
     statusClass = 'status-warning'
-  } else if (prediction.type === 'low_confidence') {
-    statusText = 'Low confidence'
-    statusClass = 'status-warning'
-    confidenceDisplay = `${(prediction.confidence! * 100).toFixed(0)}%`
-  } else if (prediction.type === 'error') {
+    statusHint = 'Show your hand to the camera'
+  } else if (prediction.type === 'error' || prediction.type === 'model_unavailable') {
     statusText = prediction.message || 'Error'
     statusClass = 'status-error'
+  } else if (prediction.type === 'low_confidence') {
+    // Still show the raw sign/confidence so the user can see the classifier is reading
+    // *something* -- it just isn't confident/stable enough to commit yet.
+    signDisplay = prediction.sign || '-'
+    confidenceDisplay =
+      prediction.confidence != null ? `${(prediction.confidence * 100).toFixed(0)}%` : '-'
+    statusText = 'Low Confidence — hold steady'
+    statusClass = 'status-warning'
+    statusHint = 'Hold sign steady...'
   } else if (prediction.type === 'prediction') {
     signDisplay = prediction.sign || '-'
-    confidenceDisplay = `${(prediction.confidence! * 100).toFixed(0)}%`
+    confidenceDisplay =
+      prediction.confidence != null ? `${(prediction.confidence * 100).toFixed(0)}%` : '-'
+    committed = Boolean(prediction.commit)
 
     if (prediction.stable) {
       statusText = 'Stable'
@@ -47,14 +64,25 @@ export function PredictionCard({ prediction, modelLoaded }: PredictionCardProps)
     } else {
       statusText = 'Processing...'
       statusClass = 'status-processing'
+      statusHint = 'Hold sign steady...'
     }
   }
 
   return (
     <div className="prediction-card">
+      {onToggleDevMode && (
+        <div className="dev-toggle">
+          <label>
+            <input type="checkbox" checked={devMode} onChange={onToggleDevMode} />
+            Developer mode
+          </label>
+        </div>
+      )}
+
       <div className="card-section">
         <h3>Detected Sign</h3>
         <div className="sign-display">{signDisplay}</div>
+        {committed && <p className="commit-badge">✓ Added to sentence</p>}
       </div>
 
       <div className="card-section">
@@ -73,10 +101,31 @@ export function PredictionCard({ prediction, modelLoaded }: PredictionCardProps)
       <div className="card-section">
         <h3>Status</h3>
         <p className={`status-text ${statusClass}`}>{statusText}</p>
+        {statusHint && <p className="status-hint-text">{statusHint}</p>}
         {prediction?.hands_detected !== undefined && (
           <p className="hands-info">Hands: {prediction.hands_detected}</p>
         )}
       </div>
+
+      {devMode && prediction && (prediction.handedness || prediction.top_k) && (
+        <div className="card-section dev-diagnostics">
+          <h3>Developer Diagnostics</h3>
+          {prediction.handedness && (
+            <p className="dev-line">
+              Handedness: {prediction.handedness.length ? prediction.handedness.join(', ') : 'none'}
+            </p>
+          )}
+          {prediction.top_k && prediction.top_k.length > 0 && (
+            <ul className="dev-topk">
+              {prediction.top_k.map((entry) => (
+                <li key={entry.sign}>
+                  {entry.sign}: {(entry.confidence * 100).toFixed(1)}%
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
     </div>
   )
 }

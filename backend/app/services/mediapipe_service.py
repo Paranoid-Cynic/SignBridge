@@ -185,3 +185,18 @@ class MediaPipeService:
             idx += 63
 
         return feature_vector
+
+    def swap_hand_slots(self, feature_vector: np.ndarray) -> np.ndarray:
+        """
+        Swap the Left/Right 63-value slots of a padded feature vector.
+
+        MediaPipe's Left/Right handedness label is derived purely from image pixel
+        orientation and is known to flip under horizontal mirroring (verified: flipping a
+        training image with a correctly-labeled hand inverts the reported label). Browsers
+        vary in whether a webcam's raw frame is naturally mirrored, which the server cannot
+        control or detect. Rather than guessing or blindly flipping incoming frames, the
+        caller can evaluate the model on both the as-detected placement and this swapped
+        placement and keep whichever the trained classifier is more confident about -- this
+        makes single/two-hand inference robust to that convention without retraining.
+        """
+        return np.concatenate([feature_vector[63:], feature_vector[:63]])

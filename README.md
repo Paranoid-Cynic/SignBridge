@@ -433,10 +433,11 @@ MODEL_PATH=artifacts/signspeak_model.joblib
 MODEL_METADATA_PATH=artifacts/model_metadata.json
 
 # Inference
-CONFIDENCE_THRESHOLD=0.75
-STABILITY_WINDOW=5
-STABILITY_MIN_COUNT=4
+COMMIT_CONFIDENCE_THRESHOLD=0.50
+STABILITY_WINDOW=7
+STABILITY_MIN_COUNT=5
 SIGN_COOLDOWN_MS=800
+RELEASE_FRAME_COUNT=3
 
 # Logging
 LOG_LEVEL=INFO
@@ -484,7 +485,7 @@ LOG_LEVEL=WARNING
 ✅ **Supports:**
 - Isolated ISL fingerspelling (individual characters A-Z)
 - Single-hand and dual-hand signs
-- Real-time recognition at ~10 FPS
+- Real-time recognition at ~7 FPS (backpressure-limited to whatever the server can keep up with)
 - Landmark-based classification
 - Simple gesture controls
 

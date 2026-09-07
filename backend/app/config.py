@@ -24,10 +24,18 @@ class Settings(BaseSettings):
     model_metadata_path: str = "artifacts/model_metadata.json"
 
     # Inference
-    confidence_threshold: float = 0.75
-    stability_window: int = 5
-    stability_min_count: int = 4
+    # Frames below this confidence are still shown to the user (raw/display prediction) but are
+    # excluded from the temporal-stability window used to actually commit a letter. 0.50 was chosen
+    # from the RealSign validation-set confidence distribution: it keeps ~94% of frames while raising
+    # kept-frame accuracy from 88.1% (no gate) to ~92.2%, and (unlike 0.75) does not exclude genuine
+    # correct predictions that land in the 0.40-0.55 band. See reports/confidence_threshold_analysis.json.
+    commit_confidence_threshold: float = 0.50
+    stability_window: int = 7
+    stability_min_count: int = 5
     sign_cooldown_ms: int = 800
+    # Consecutive no-hand/low-confidence frames required before a held gesture is considered
+    # released. Tolerates brief single-frame noise without wiping accumulated stability progress.
+    release_frame_count: int = 3
 
     # WebSocket
     max_websocket_message_bytes: int = 5_242_880

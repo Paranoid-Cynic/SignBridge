@@ -378,7 +378,9 @@ Stage 2: Python
 - Model prediction: ~5-20ms
 - Smoothing: <1ms
 - **Total: ~60-150ms per frame**
-- @ 10 FPS: ~100ms between requests
+- Client request interval: ~143ms (~7 FPS), chosen to leave CPU headroom on the Render free-tier
+  instance; the framePending backpressure caps the *effective* rate to whatever the server can
+  keep up with regardless of this value.
 
 ### Memory Usage
 - Model (joblib): ~100-200 MB (loaded once)

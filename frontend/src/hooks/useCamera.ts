@@ -1,5 +1,5 @@
 // React hook for camera management.
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { cameraService } from '../utils/camera'
 
 export function useCamera() {
@@ -9,7 +9,9 @@ export function useCamera() {
   const [error, setError] = useState<string | null>(null)
   const [permission, setPermission] = useState<'pending' | 'granted' | 'denied'>('pending')
 
-  const startCamera = async () => {
+  // These only close over refs and the cameraService singleton, both stable across renders, so
+  // they keep a stable identity for consumers (e.g. CameraPanel's frame-interval effect).
+  const startCamera = useCallback(async () => {
     try {
       setError(null)
       const success = await cameraService.requestAccess()
@@ -28,17 +30,17 @@ export function useCamera() {
       setError((err as Error).message)
       setPermission('denied')
     }
-  }
+  }, [])
 
-  const stopCamera = () => {
+  const stopCamera = useCallback(() => {
     cameraService.stop()
     setIsActive(false)
-  }
+  }, [])
 
-  const captureFrame = (): string | null => {
+  const captureFrame = useCallback((): string | null => {
     if (!canvasRef.current) return null
     return cameraService.getFrame(canvasRef.current)
-  }
+  }, [])
 
   useEffect(() => {
     return () => {

@@ -131,7 +131,74 @@ def test_websocket_rejects_malformed_json(client):
             "hands_detected": None,
             "timestamp": None,
             "message": "Invalid JSON format",
+            "handedness": None,
+            "top_k": None,
         }
+
+
+def test_websocket_low_confidence_includes_sign_and_hands(client, monkeypatch):
+    """Low-confidence responses must still surface the raw sign so users see the classifier's read."""
+    from app.api.health import model_service
+    from app.services.inference_service import InferenceService
+
+    def fake_process(self, frame_base64):
+        prediction_dict = {
+            "sign": "I",
+            "confidence": 0.4496,
+            "stable": False,
+            "commit": False,
+            "hands_detected": 1,
+            "handedness": ["Right"],
+            "top_k": [{"sign": "I", "confidence": 0.4496}],
+        }
+        return prediction_dict, None, 0.4496
+
+    monkeypatch.setattr(InferenceService, "process_frame_from_base64", fake_process)
+    monkeypatch.setattr(model_service, "model", object())
+
+    with client.websocket_connect("/ws/predict") as socket:
+        socket.send_json({"frame": "ZmFrZQ=="})
+        message = socket.receive_json()
+        assert message["type"] == "low_confidence"
+        assert message["sign"] == "I"
+        assert message["hands_detected"] == 1
+        assert message["confidence"] == pytest.approx(0.4496)
+        # Diagnostics are opt-in; omitted unless the client requests debug mode.
+        assert message["handedness"] is None
+        assert message["top_k"] is None
+
+
+def test_websocket_debug_mode_includes_diagnostics(client, monkeypatch):
+    """Developer/debug mode surfaces handedness and top-3 probabilities."""
+    from app.api.health import model_service
+    from app.services.inference_service import InferenceService
+
+    def fake_process(self, frame_base64):
+        prediction_dict = {
+            "sign": "A",
+            "confidence": 0.92,
+            "stable": True,
+            "commit": True,
+            "hands_detected": 1,
+            "handedness": ["Right"],
+            "top_k": [
+                {"sign": "A", "confidence": 0.92},
+                {"sign": "S", "confidence": 0.05},
+                {"sign": "T", "confidence": 0.02},
+            ],
+        }
+        return prediction_dict, "A", 0.92
+
+    monkeypatch.setattr(InferenceService, "process_frame_from_base64", fake_process)
+    monkeypatch.setattr(model_service, "model", object())
+
+    with client.websocket_connect("/ws/predict") as socket:
+        socket.send_json({"frame": "ZmFrZQ==", "debug": True})
+        message = socket.receive_json()
+        assert message["type"] == "prediction"
+        assert message["handedness"] == ["Right"]
+        assert message["top_k"][0]["sign"] == "A"
+        assert len(message["top_k"]) == 3
 
 
 def test_websocket_reports_model_unavailable(client):

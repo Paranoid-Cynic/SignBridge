@@ -79,10 +79,10 @@ export class WebSocketService {
     }
   }
 
-  sendFrame(frameBase64: string): void {
+  sendFrame(frameBase64: string, debug = false): void {
     if (this.ws && this.ws.readyState === WebSocket.OPEN && !this.framePending) {
       try {
-        const message = JSON.stringify({ frame: frameBase64 })
+        const message = JSON.stringify({ frame: frameBase64, debug })
         this.ws.send(message)
         this.framePending = true
       } catch (e) {

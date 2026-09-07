@@ -108,8 +108,9 @@ APP_ENV=production
 ```
 
 All other values have production-safe defaults in the application/Dockerfile. Render injects
-`PORT`; do not hard-code it. Optional overrides include `DATABASE_URL`, `CONFIDENCE_THRESHOLD`, and
-the smoothing settings.
+`PORT`; do not hard-code it. Optional overrides include `DATABASE_URL`, `COMMIT_CONFIDENCE_THRESHOLD`,
+and the smoothing settings (`STABILITY_WINDOW`, `STABILITY_MIN_COUNT`, `SIGN_COOLDOWN_MS`,
+`RELEASE_FRAME_COUNT`).
 
 **Instance:** Free (verified; cold starts and ephemeral filesystem apply)
 
@@ -151,10 +152,11 @@ DATABASE_URL=postgresql://user:pass@host:5432/db  # For production
 LOG_LEVEL=WARNING
 
 # ML Model
-CONFIDENCE_THRESHOLD=0.75
-STABILITY_WINDOW=5
-STABILITY_MIN_COUNT=4
+COMMIT_CONFIDENCE_THRESHOLD=0.50
+STABILITY_WINDOW=7
+STABILITY_MIN_COUNT=5
 SIGN_COOLDOWN_MS=800
+RELEASE_FRAME_COUNT=3
 ```
 
 ### Database Setup

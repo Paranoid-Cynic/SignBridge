@@ -15,6 +15,11 @@ export interface ModelInfo {
   metrics: Record<string, number>
 }
 
+export interface TopPrediction {
+  sign: string
+  confidence: number
+}
+
 export interface PredictionEvent {
   type: 'prediction' | 'no_hand' | 'low_confidence' | 'model_unavailable' | 'error'
   sign?: string
@@ -24,6 +29,9 @@ export interface PredictionEvent {
   hands_detected?: number
   timestamp?: string
   message?: string
+  // Developer-mode diagnostics, only populated when a frame was sent with debug=true.
+  handedness?: string[] | null
+  top_k?: TopPrediction[] | null
 }
 
 export interface TranslationHistory {

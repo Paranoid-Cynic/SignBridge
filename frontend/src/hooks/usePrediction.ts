@@ -1,5 +1,5 @@
 // React hook for WebSocket predictions.
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { PredictionEvent } from '../types/api'
 import { wsService } from '../services/websocket'
 
@@ -33,22 +33,25 @@ export function usePrediction() {
     }
   }, [])
 
-  const sendFrame = (frameBase64: string) => {
-    wsService.sendFrame(frameBase64)
-  }
+  // Stable references: wsService is a module-level singleton, so these never need to change
+  // identity. Keeping them stable prevents effects/callbacks downstream (e.g. the camera frame
+  // interval) from being torn down and recreated on every prediction/render.
+  const sendFrame = useCallback((frameBase64: string, debug = false) => {
+    wsService.sendFrame(frameBase64, debug)
+  }, [])
 
-  const connect = async () => {
+  const connect = useCallback(async () => {
     try {
       setError(null)
       await wsService.connect()
     } catch (err) {
       setError((err as Error).message)
     }
-  }
+  }, [])
 
-  const disconnect = () => {
+  const disconnect = useCallback(() => {
     wsService.disconnect()
-  }
+  }, [])
 
   return {
     prediction,
