@@ -67,6 +67,7 @@ test('mocked camera, prediction, sentence controls, speech and track cleanup wor
   await expect(page.getByRole('heading', { name: 'SignSpeak AI' })).toBeVisible()
   await page.getByRole('button', { name: /Start Camera/ }).click()
   await expect(page.getByText('Connected', { exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Human Analysis' })).toBeVisible()
   await expect(page.getByText('94%')).toBeVisible()
   await expect(page.getByText('A', { exact: true }).last()).toBeVisible()
   await page.waitForTimeout(350)

@@ -11,7 +11,7 @@
 - Production WebSocket: PASS over WSS
 
 Current measured release: 22,369 processed RealSign samples across A–Z, SVC held-out accuracy
-0.9055 and macro F1 0.8968, 36 backend tests, 13 frontend unit tests, and 2 Playwright E2E tests.
+0.9055 and macro F1 0.8968, 36 backend tests, 25 frontend unit tests, and 2 Playwright E2E tests.
 See `FINAL_VERIFICATION.md` for the authoritative checklist and limitations. Free Render instances
 spin down after inactivity and can have a cold-start delay.
 
@@ -91,12 +91,14 @@ spin down after inactivity and can have a cold-start delay.
 - ✅ `frontend/src/App.css` - Layout styles
 - ✅ `frontend/src/components/*.css` - Component styles (4 files)
 
-**Tests (5 files)**
+**Tests (7 files)**
 - ✅ `frontend/src/components/Header.test.tsx` - Component tests (2 tests)
 - ✅ `frontend/src/components/PredictionCard.test.tsx` - Component tests (4 tests)
 - ✅ `frontend/src/components/TranslationPanel.test.tsx` - Component tests (4 tests)
-- ✅ `frontend/src/components/CameraPanel.test.tsx` - Frame-loop stability tests (2 tests)
+- ✅ `frontend/src/components/CameraPanel.test.tsx` - Frame-loop/face-state stability tests (3 tests)
 - ✅ `frontend/src/App.test.tsx` - Health-check re-render guard test (1 test)
+- ✅ `frontend/src/components/HumanAnalysisPanel.test.tsx` - Face/hand/gesture panel tests (6 tests)
+- ✅ `frontend/src/hooks/useFaceAnalysis.test.ts` - Face detection lifecycle tests (5 tests)
 
 ### ML Pipeline (Python) ✅
 
@@ -222,6 +224,7 @@ signspeak-ai/
 - **Framework:** React 18.2.0
 - **Language:** TypeScript 5.3.3
 - **Build Tool:** Vite 5.0.8
+- **Face Detection:** @vladmandic/human 3.3.6 (client-side, lazy-loaded, self-hosted models)
 - **Testing:** Vitest 1.0.4
 - **Component Testing:** React Testing Library
 - **Linting:** ESLint
@@ -255,10 +258,10 @@ signspeak-ai/
 | Component | Files | Lines | Tests |
 |-----------|-------|-------|-------|
 | Backend | 27 | ~2,700 | 36 |
-| Frontend | 32 | ~2,200 | 13 |
+| Frontend | 36 | ~2,600 | 25 |
 | ML Pipeline | 6 | ~600 | Implicit |
-| E2E (Playwright) | 1 | ~50 | 2 |
-| **Total** | **60+** | **~5,500** | **51** |
+| E2E (Playwright) | 1 | ~55 | 2 |
+| **Total** | **65+** | **~6,000** | **63** |
 
 ## Build Phases Completed
 
@@ -292,7 +295,7 @@ signspeak-ai/
 
 ✅ **Phase 5: Integration & Testing** (Complete)
 - Unit tests (36 tests)
-- Component tests (13 tests)
+- Component tests (25 tests)
 - API integration tests
 - Test fixtures
 - Pytest configuration
@@ -404,7 +407,7 @@ signspeak-ai/
 ✅ **Project is production-quality when:**
 1. ✅ All 60+ files created and organized
 2. ✅ Code follows best practices
-3. ✅ Tests pass (36 backend, 13 frontend, 2 Playwright)
+3. ✅ Tests pass (36 backend, 25 frontend, 2 Playwright)
 4. ✅ Docker image builds successfully
 5. ✅ Deployment docs complete
 6. ✅ Model can be trained and evaluated

@@ -2,8 +2,10 @@ import { render } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CameraPanel } from './CameraPanel'
 import * as useCameraModule from '../hooks/useCamera'
+import * as useFaceAnalysisModule from '../hooks/useFaceAnalysis'
 
 vi.mock('../hooks/useCamera')
+vi.mock('../hooks/useFaceAnalysis')
 
 function mockActiveCamera(captureFrame = vi.fn(() => 'frame-data')) {
   vi.mocked(useCameraModule.useCamera).mockReturnValue({
@@ -18,9 +20,17 @@ function mockActiveCamera(captureFrame = vi.fn(() => 'frame-data')) {
   })
 }
 
+const noopFaceProps = { onFaceStateChange: () => {}, showFaceLandmarks: false }
+
 describe('CameraPanel frame loop stability', () => {
   beforeEach(() => {
     vi.useFakeTimers()
+    vi.mocked(useFaceAnalysisModule.useFaceAnalysis).mockReturnValue({
+      loading: false,
+      error: null,
+      faceDetected: false,
+      faceCount: 0,
+    })
   })
 
   afterEach(() => {
@@ -35,7 +45,7 @@ describe('CameraPanel frame loop stability', () => {
     const clearSpy = vi.spyOn(global, 'clearInterval')
 
     const { rerender } = render(
-      <CameraPanel onFrameCapture={onFrameCapture} onActiveChange={onActiveChange} />
+      <CameraPanel onFrameCapture={onFrameCapture} onActiveChange={onActiveChange} {...noopFaceProps} />
     )
 
     vi.advanceTimersByTime(1000)
@@ -45,7 +55,9 @@ describe('CameraPanel frame loop stability', () => {
     // Re-render repeatedly with the SAME onFrameCapture/onActiveChange references, simulating
     // parent re-renders driven by unrelated state (e.g. a new prediction arriving).
     for (let i = 0; i < 5; i++) {
-      rerender(<CameraPanel onFrameCapture={onFrameCapture} onActiveChange={onActiveChange} />)
+      rerender(
+        <CameraPanel onFrameCapture={onFrameCapture} onActiveChange={onActiveChange} {...noopFaceProps} />
+      )
     }
 
     expect(clearSpy).not.toHaveBeenCalled()
@@ -60,11 +72,35 @@ describe('CameraPanel frame loop stability', () => {
     const clearSpy = vi.spyOn(global, 'clearInterval')
 
     const { rerender } = render(
-      <CameraPanel onFrameCapture={vi.fn()} onActiveChange={onActiveChange} />
+      <CameraPanel onFrameCapture={vi.fn()} onActiveChange={onActiveChange} {...noopFaceProps} />
     )
 
-    rerender(<CameraPanel onFrameCapture={vi.fn()} onActiveChange={onActiveChange} />)
+    rerender(<CameraPanel onFrameCapture={vi.fn()} onActiveChange={onActiveChange} {...noopFaceProps} />)
 
     expect(clearSpy).toHaveBeenCalled()
+  })
+
+  it('reports face analysis state to the parent via onFaceStateChange', () => {
+    mockActiveCamera()
+    vi.mocked(useFaceAnalysisModule.useFaceAnalysis).mockReturnValue({
+      loading: false,
+      error: null,
+      faceDetected: true,
+      faceCount: 1,
+    })
+    const onFaceStateChange = vi.fn()
+
+    render(
+      <CameraPanel
+        onFrameCapture={vi.fn()}
+        onActiveChange={vi.fn()}
+        onFaceStateChange={onFaceStateChange}
+        showFaceLandmarks={false}
+      />
+    )
+
+    expect(onFaceStateChange).toHaveBeenCalledWith(
+      expect.objectContaining({ faceDetected: true, faceCount: 1 })
+    )
   })
 })

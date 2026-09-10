@@ -6,6 +6,8 @@ Real-Time Indian Sign Language to Text and Speech Translator Using Computer Visi
 
 **Source:** [github.com/arpita1505/SignSpeak-AI](https://github.com/arpita1505/SignSpeak-AI)
 
+**Selected Academic Topic:** Human.js (Face + Hand + Gesture Detection)
+
 > **Verified release (2026-09-01):** the repository includes a real A–Z model trained on the
 > CC0-licensed [RealSign Indian Sign Language Dataset](https://github.com/RealSign62/RealSign-Indian-Sign-Language-Dataset).
 > After global exact deduplication and MediaPipe filtering, the splits contain 16,138 train, 2,179
@@ -21,17 +23,19 @@ Real-Time Indian Sign Language to Text and Speech Translator Using Computer Visi
 
 ## Overview
 
-SignSpeak AI is a full-stack application that recognizes isolated Indian Sign Language (ISL) signs in real-time using your webcam and converts them into text, which can then be spoken aloud using text-to-speech technology.
+SignSpeak AI is a full-stack application that recognizes isolated Indian Sign Language (ISL) signs in real-time using your webcam and converts them into text, which can then be spoken aloud using text-to-speech technology. It also demonstrates the academic topic **Human.js (Face + Hand + Gesture Detection)**: client-side face detection/landmarks run alongside the existing server-side hand-tracking and gesture-recognition pipeline, against the same webcam stream.
 
 The system uses:
-- **MediaPipe** for hand landmark detection
-- **Machine Learning** for sign classification
+- **Human.js** (client-side, in-browser) for real-time face detection and face landmarks
+- **MediaPipe** (server-side) for hand landmark detection
+- **Machine Learning** (scikit-learn SVC) for sign classification
 - **FastAPI** backend with WebSocket support
 - **React** frontend with real-time streaming
 
 ## Features
 
-- 🎥 Real-time webcam capture
+- 👤 Real-time face detection and landmark visualization (Human.js, client-side)
+- 🎥 Real-time webcam capture (single shared stream, one camera permission prompt)
 - 🤚 Hand landmark detection with MediaPipe
 - 🧠 ML-based sign classification
 - 📊 Temporal smoothing for stable predictions
@@ -40,6 +44,46 @@ The system uses:
 - 🎨 Responsive modern UI
 - 🐳 Docker containerization
 - ✅ Comprehensive testing suite
+
+## Architecture: Face + Hand + Gesture Pipelines
+
+Both pipelines share one webcam stream (one `getUserMedia` call, one permission prompt) but run
+independently so face analysis can never slow down or block gesture recognition.
+
+```mermaid
+flowchart TD
+    CAM[Webcam - single MediaStream]
+
+    CAM --> HUMAN[Human.js in browser]
+    HUMAN --> FACEDET[Face detection]
+    HUMAN --> FACELM[Face landmarks]
+    FACEDET --> OVERLAY[Canvas overlay on camera preview]
+    FACELM --> OVERLAY
+
+    CAM --> WS[FastAPI WebSocket]
+    WS --> MP[MediaPipe hand landmarks]
+    MP --> FEAT[126-dim normalized features]
+    FEAT --> SVC[SVC gesture classifier]
+    SVC --> PRED[A-Z prediction]
+    PRED --> TEXT[Text sentence builder]
+    TEXT --> TTS[Browser text-to-speech]
+```
+
+- **Face pipeline (client-side, ~4 FPS):** Webcam → Human.js → face detection/landmarks →
+  overlay drawn directly on the camera preview canvas. Runs entirely in the browser; no frames
+  are sent to the server for this. Only the face detector and face-mesh models are enabled --
+  age, gender, emotion, race, and identity/embedding models are explicitly disabled.
+- **Gesture pipeline (server-side, ~7 FPS):** Webcam → WebSocket → FastAPI → MediaPipe hand
+  landmarks → normalized 126-dim two-hand feature vector → trained SVC classifier → A-Z
+  prediction → temporal smoothing/commit → text sentence builder → browser text-to-speech.
+
+**Scope and limitations:**
+- Gesture recognition supports **isolated/static A-Z ISL fingerspelling only** -- not continuous
+  ISL translation, and not dynamic/motion-based signs.
+- Face analysis performs detection and landmark visualization only -- **no identity recognition**,
+  no demographic prediction, and no surveillance functionality.
+- The application does not intentionally persist webcam images or video frames.
+- Because face analysis runs entirely client-side, it adds no additional server/Render CPU load.
 
 ## Quick Start
 

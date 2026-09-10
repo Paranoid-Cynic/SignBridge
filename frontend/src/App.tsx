@@ -2,18 +2,29 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Header } from './components/Header'
 import { CameraPanel } from './components/CameraPanel'
-import { PredictionCard } from './components/PredictionCard'
+import { HumanAnalysisPanel } from './components/HumanAnalysisPanel'
+import { AboutProject } from './components/AboutProject'
 import { TranslationPanel } from './components/TranslationPanel'
 import { StatusBadge } from './components/StatusBadge'
 import { usePrediction } from './hooks/usePrediction'
+import { FaceAnalysisState } from './hooks/useFaceAnalysis'
 import { getHealth } from './services/api'
 import './App.css'
+
+const INITIAL_FACE_STATE: FaceAnalysisState = {
+  loading: false,
+  error: null,
+  faceDetected: false,
+  faceCount: 0,
+}
 
 function App() {
   const [isActive, setIsActive] = useState(false)
   const { prediction, wsStatus, sendFrame, connect, disconnect } = usePrediction()
   const [modelLoaded, setModelLoaded] = useState(false)
   const [devMode, setDevMode] = useState(false)
+  const [faceState, setFaceState] = useState<FaceAnalysisState>(INITIAL_FACE_STATE)
+  const [showFaceLandmarks, setShowFaceLandmarks] = useState(false)
 
   // Runs once on mount. Separated from the camera/WebSocket effect below so it is never
   // re-triggered by camera state changes or prediction-driven re-renders.
@@ -57,6 +68,10 @@ function App() {
     setDevMode((prev) => !prev)
   }, [])
 
+  const toggleFaceLandmarks = useCallback(() => {
+    setShowFaceLandmarks((prev) => !prev)
+  }, [])
+
   return (
     <div className="app">
       <Header />
@@ -67,11 +82,19 @@ function App() {
 
           <div className="layout">
             <div className="panel-left">
-              <CameraPanel onFrameCapture={handleFrameCapture} onActiveChange={setIsActive} />
+              <CameraPanel
+                onFrameCapture={handleFrameCapture}
+                onActiveChange={setIsActive}
+                onFaceStateChange={setFaceState}
+                showFaceLandmarks={showFaceLandmarks}
+              />
             </div>
 
             <div className="panel-right">
-              <PredictionCard
+              <HumanAnalysisPanel
+                faceState={faceState}
+                showFaceLandmarks={showFaceLandmarks}
+                onToggleFaceLandmarks={toggleFaceLandmarks}
                 prediction={prediction}
                 modelLoaded={modelLoaded}
                 devMode={devMode}
@@ -81,6 +104,8 @@ function App() {
           </div>
 
           <TranslationPanel prediction={prediction} />
+
+          <AboutProject />
         </div>
       </main>
 

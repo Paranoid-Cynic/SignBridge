@@ -13,6 +13,7 @@ COPY frontend/tsconfig.node.json ./frontend/
 COPY frontend/vitest.config.ts ./frontend/
 COPY frontend/eslint.config.js ./frontend/
 COPY frontend/src ./frontend/src
+COPY frontend/public ./frontend/public
 COPY frontend/index.html ./frontend/
 
 WORKDIR /app/frontend

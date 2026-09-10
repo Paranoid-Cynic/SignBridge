@@ -51,7 +51,7 @@ startup. Frames are size-bounded and validated; missing models fail closed witho
 - Backend Black: PASS
 - Backend pytest: PASS — 36 passed, 0 failed
 - Frontend ESLint and TypeScript: PASS
-- Frontend Vitest: PASS — 13 passed, 0 failed
+- Frontend Vitest: PASS — 25 passed, 0 failed
 - Frontend production build: PASS
 - Docker build/start: PASS
 - Container frontend, health, labels, and model endpoints: PASS

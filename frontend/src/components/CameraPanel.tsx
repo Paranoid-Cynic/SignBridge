@@ -1,6 +1,7 @@
 // Camera Panel component.
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useCamera } from '../hooks/useCamera'
+import { useFaceAnalysis, FaceAnalysisState } from '../hooks/useFaceAnalysis'
 import './CameraPanel.css'
 
 // ~7 FPS. 10 FPS (100ms) is more than needed for stable-sign detection and adds unnecessary
@@ -12,11 +13,27 @@ const FRAME_INTERVAL_MS = 143
 interface CameraPanelProps {
   onFrameCapture: (frameBase64: string) => void
   onActiveChange: (active: boolean) => void
+  onFaceStateChange: (state: FaceAnalysisState) => void
+  showFaceLandmarks: boolean
 }
 
-export function CameraPanel({ onFrameCapture, onActiveChange }: CameraPanelProps) {
+export function CameraPanel({
+  onFrameCapture,
+  onActiveChange,
+  onFaceStateChange,
+  showFaceLandmarks,
+}: CameraPanelProps) {
   const { videoRef, canvasRef, isActive, error, permission, startCamera, stopCamera, captureFrame } =
     useCamera()
+  const overlayCanvasRef = useRef<HTMLCanvasElement>(null)
+
+  // Face analysis runs against this same video element -- no second camera stream. It has its
+  // own low-rate interval (see useFaceAnalysis) so it cannot slow down gesture inference below.
+  const faceState = useFaceAnalysis(videoRef, overlayCanvasRef, isActive, showFaceLandmarks)
+
+  useEffect(() => {
+    onFaceStateChange(faceState)
+  }, [faceState, onFaceStateChange])
 
   useEffect(() => {
     onActiveChange(isActive)
@@ -63,6 +80,12 @@ export function CameraPanel({ onFrameCapture, onActiveChange }: CameraPanelProps
           muted
           aria-label="Live camera preview"
           className={`video-element ${isActive ? '' : 'video-hidden'}`}
+        />
+
+        <canvas
+          ref={overlayCanvasRef}
+          aria-label="Face detection overlay"
+          className="face-overlay-canvas"
         />
 
         <canvas ref={canvasRef} style={{ display: 'none' }} />
