@@ -1,26 +1,3 @@
-# SignSpeak AI
-
-Real-Time Indian Sign Language to Text and Speech Translator Using Computer Vision
-
-**Live application:** [https://signspeak-ai-3l17.onrender.com](https://signspeak-ai-3l17.onrender.com)
-
-**Source:** [github.com/arpita1505/SignSpeak-AI](https://github.com/arpita1505/SignSpeak-AI)
-
-**Selected Academic Topic:** Human.js (Face + Hand + Gesture Detection)
-
-> **Verified release (2026-09-01):** the repository includes a real A–Z model trained on the
-> CC0-licensed [RealSign Indian Sign Language Dataset](https://github.com/RealSign62/RealSign-Indian-Sign-Language-Dataset).
-> After global exact deduplication and MediaPipe filtering, the splits contain 16,138 train, 2,179
-> validation, and 4,052 held-out test feature vectors. The selected RBF SVC achieved **0.9055 test
-> accuracy** and **0.8968 macro F1**. This product recognizes isolated static fingerspelling; it is
-> not continuous ISL translation. See `DATASET_CARD.md`, `MODEL_CARD.md`, and
-> `FINAL_VERIFICATION.md` for provenance, limitations, and measured verification.
-
-![License](https://img.shields.io/badge/license-MIT-blue)
-![Python](https://img.shields.io/badge/python-3.9+-blue)
-![TypeScript](https://img.shields.io/badge/typescript-5.0+-blue)
-[![CI/CD Pipeline](https://github.com/arpita1505/SignSpeak-AI/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/arpita1505/SignSpeak-AI/actions/workflows/ci.yml)
-
 ## Overview
 
 SignSpeak AI is a full-stack application that recognizes isolated Indian Sign Language (ISL) signs in real-time using your webcam and converts them into text, which can then be spoken aloud using text-to-speech technology. It also demonstrates the academic topic **Human.js (Face + Hand + Gesture Detection)**: client-side face detection/landmarks run alongside the existing server-side hand-tracking and gesture-recognition pipeline, against the same webcam stream.
@@ -665,10 +642,6 @@ npm run type-check
 5. Commit changes (`git commit -m 'Add amazing feature'`)
 6. Push to branch (`git push origin feature/amazing-feature`)
 7. Open Pull Request
-
-## License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
 ## Citations
 
