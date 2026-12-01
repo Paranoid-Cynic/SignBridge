@@ -1,6 +1,7 @@
-import { act, render } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
+import { MemoryRouter } from 'react-router-dom'
 import * as api from './services/api'
 
 type MessageHandler = (event: unknown) => void
@@ -37,7 +38,7 @@ function emitMessage(event: unknown) {
   messageHandlers.forEach((h) => h(event))
 }
 
-describe('App health check', () => {
+describe('SignBridge routes', () => {
   beforeEach(() => {
     messageHandlers.length = 0
     stateHandlers.length = 0
@@ -55,7 +56,7 @@ describe('App health check', () => {
 
   it('is not re-triggered when internal state updates cause App to re-render', async () => {
     await act(async () => {
-      render(<App />)
+      render(<MemoryRouter initialEntries={['/sign-to-text']}><App /></MemoryRouter>)
       await Promise.resolve()
     })
 
@@ -72,5 +73,25 @@ describe('App health check', () => {
     })
 
     expect(vi.mocked(api.getHealth).mock.calls.length).toBe(callsAfterMount)
+  })
+
+  it('starts both display options enabled and lets users turn them off', async () => {
+    await act(async () => {
+      render(<MemoryRouter initialEntries={['/sign-to-text']}><App /></MemoryRouter>)
+      await Promise.resolve()
+    })
+
+    const faceLandmarks = screen.getByRole('checkbox', { name: /show face landmarks/i })
+    const developerMode = screen.getByRole('checkbox', { name: /developer mode/i })
+
+    expect(faceLandmarks).toHaveProperty('checked', true)
+    expect(developerMode).toHaveProperty('checked', true)
+    expect(screen.queryByText('v1.0.0-realsign')).toBeNull()
+
+    fireEvent.click(faceLandmarks)
+    fireEvent.click(developerMode)
+
+    expect(faceLandmarks).toHaveProperty('checked', false)
+    expect(developerMode).toHaveProperty('checked', false)
   })
 })

@@ -9,14 +9,12 @@ interface StatusBadgeProps {
 
 export function StatusBadge({ wsStatus }: StatusBadgeProps) {
   const [modelLoaded, setModelLoaded] = useState(false)
-  const [modelVersion, setModelVersion] = useState<string | null>(null)
 
   useEffect(() => {
     const checkHealth = async () => {
       try {
         const health = await getHealth()
         setModelLoaded(health.model_loaded)
-        setModelVersion(health.model_version || null)
       } catch (error) {
         console.error('Health check failed:', error)
       }
@@ -45,12 +43,6 @@ export function StatusBadge({ wsStatus }: StatusBadgeProps) {
         <span className="status-dot" />
         Model: {modelLoaded ? 'Ready' : 'Not Loaded'}
       </div>
-
-      {modelVersion && (
-        <div className="status-badge status-info">
-          v{modelVersion}
-        </div>
-      )}
     </div>
   )
 }

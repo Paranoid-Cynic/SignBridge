@@ -24,6 +24,7 @@ db_module.SessionLocal = TestingSessionLocal
 # Now import app after patching
 from app.db.database import Base, get_db
 from app.main import create_app
+from app.models.translation import TranslationHistory
 
 # Create all tables with test engine
 Base.metadata.create_all(bind=test_engine)
@@ -92,21 +93,17 @@ def test_history_get_empty(client):
     assert isinstance(data, list)
 
 
-def test_history_create(client):
-    """Test creating history entry."""
+def test_history_create_endpoint_removed(client):
+    """Translation history can no longer be created through the API."""
     response = client.post("/api/history", json={"text": "Hello world"})
-    assert response.status_code == 200
-    data = response.json()
-    assert data["text"] == "Hello world"
-    assert "id" in data
-    assert "created_at" in data
+    assert response.status_code == 405
 
 
 def test_history_delete_all(client):
     """Test deleting all history."""
-    # Create some entries
-    client.post("/api/history", json={"text": "Test 1"})
-    client.post("/api/history", json={"text": "Test 2"})
+    with TestingSessionLocal() as db:
+        db.add_all([TranslationHistory(text="Test 1"), TranslationHistory(text="Test 2")])
+        db.commit()
 
     # Delete all
     response = client.delete("/api/history")

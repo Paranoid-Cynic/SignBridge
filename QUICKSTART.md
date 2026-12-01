@@ -115,7 +115,6 @@ Expected responses:
    - Delete: Remove character
    - Clear: Clear all
    - Speak: Text-to-speech
-   - Save: Store to history
 
 ## Common Issues & Quick Fixes
 

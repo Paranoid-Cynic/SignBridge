@@ -1,6 +1,7 @@
 .translation-panel {
   background: white;
-  border-radius: 8px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
   padding: 1.5rem;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   display: flex;

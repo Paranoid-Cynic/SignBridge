@@ -1,5 +1,7 @@
 """Application configuration."""
 
+from pathlib import Path
+
 from pydantic import ConfigDict
 from pydantic_settings import BaseSettings
 
@@ -7,7 +9,14 @@ from pydantic_settings import BaseSettings
 class Settings(BaseSettings):
     """Application settings from environment variables."""
 
-    model_config = ConfigDict(env_file=".env", case_sensitive=False)
+    model_config = ConfigDict(
+        env_file=[
+            str(Path(__file__).resolve().parents[2] / ".env"),
+            str(Path(__file__).resolve().parent / ".env"),
+        ],
+        case_sensitive=False,
+        extra="ignore",
+    )
 
     # Application
     app_env: str = "development"
@@ -48,8 +57,10 @@ class Settings(BaseSettings):
         """Get database URL, defaulting to SQLite if not set."""
         if self.database_url:
             return self.database_url.replace("postgres://", "postgresql://", 1)
-        # Use SQLite in project root
-        return "sqlite:///./signspeak.db"
+        # Keep SQLite in the backend working directory for local runs and at /app for Docker.
+        backend_dir = Path(__file__).resolve().parents[1]
+        db_path = backend_dir / "signspeak.db"
+        return f"sqlite:///{db_path.as_posix()}"
 
     @property
     def is_production(self) -> bool:

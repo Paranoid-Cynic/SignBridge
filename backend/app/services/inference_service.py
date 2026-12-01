@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+import binascii
 import logging
 
 import cv2
@@ -35,11 +36,21 @@ class InferenceService:
             Decoded frame as numpy array or None
         """
         try:
-            frame_bytes = base64.b64decode(frame_base64)
+            if "," in frame_base64:
+                frame_base64 = frame_base64.split(",", 1)[1]
+            frame_base64 = "".join(frame_base64.split())
+            frame_base64 += "=" * ((4 - len(frame_base64) % 4) % 4)
+            frame_bytes = base64.b64decode(frame_base64, validate=True)
             frame = cv2.imdecode(np.frombuffer(frame_bytes, np.uint8), cv2.IMREAD_COLOR)
+            if frame is None or frame.size == 0:
+                logger.warning("Received frame payload that could not be decoded as an image")
+                return None
             return frame
-        except Exception as e:
+        except (binascii.Error, ValueError) as e:
             logger.error(f"Error decoding frame: {e}")
+            return None
+        except Exception as e:
+            logger.error(f"Unexpected frame decode error: {e}")
             return None
 
     def process_frame(self, frame: np.ndarray) -> tuple[dict, str | None, float]:
@@ -66,6 +77,7 @@ class InferenceService:
         landmarks_list, handedness_list, _ = self.mp_service.detect_landmarks(frame)
 
         if landmarks_list is None or len(landmarks_list) == 0:
+            self.smoothing.process_prediction(None, 0.0)
             return prediction_dict, None, 0.0
 
         prediction_dict["hands_detected"] = len(landmarks_list)
@@ -123,6 +135,7 @@ class InferenceService:
         if frame is None:
             return (
                 {
+                    "type": "error",
                     "sign": None,
                     "confidence": 0.0,
                     "stable": False,

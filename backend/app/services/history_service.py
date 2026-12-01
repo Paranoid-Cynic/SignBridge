@@ -7,43 +7,13 @@ import logging
 from sqlalchemy.orm import Session
 
 from app.models.translation import TranslationHistory
-from app.schemas.prediction import TranslationCreate, TranslationResponse
+from app.schemas.prediction import TranslationResponse
 
 logger = logging.getLogger(__name__)
 
 
 class HistoryService:
     """Service for managing translation history."""
-
-    @staticmethod
-    def create_history(
-        db: Session, translation: TranslationCreate, session_id: str | None = None
-    ) -> TranslationResponse:
-        """
-        Create a new translation history entry.
-
-        Args:
-            db: Database session
-            translation: Translation data
-            session_id: Optional session ID
-
-        Returns:
-            Created translation object
-        """
-        try:
-            db_translation = TranslationHistory(
-                text=translation.text,
-                model_version=translation.model_version,
-                session_id=session_id,
-            )
-            db.add(db_translation)
-            db.commit()
-            db.refresh(db_translation)
-            return db_translation
-        except Exception as e:
-            logger.error(f"Error creating translation history: {e}")
-            db.rollback()
-            raise
 
     @staticmethod
     def get_all_history(db: Session, limit: int = 100) -> list[TranslationResponse]:

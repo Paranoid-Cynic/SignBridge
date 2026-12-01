@@ -76,7 +76,6 @@
   - GET /api/model/info: Model metadata
   - GET /api/labels: Supported sign labels
   - GET /api/history: List translations
-  - POST /api/history: Create new translation
   - GET /api/history/{id}: Fetch specific entry
   - DELETE /api/history/{id}: Delete entry
   - DELETE /api/history: Clear all

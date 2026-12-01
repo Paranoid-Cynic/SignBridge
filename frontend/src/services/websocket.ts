@@ -16,8 +16,20 @@ export class WebSocketService {
 
   constructor() {
     const protocol = window.location.protocol === 'https:' ? 'wss' : 'ws'
-    const host = import.meta.env.VITE_API_URL || window.location.host
-    this.url = `${protocol}://${host}/ws/predict`
+    const configuredUrl = import.meta.env.VITE_API_URL as string | undefined
+
+    if (configuredUrl) {
+      try {
+        const apiUrl = new URL(configuredUrl, window.location.origin)
+        const wsProtocol = apiUrl.protocol === 'https:' ? 'wss:' : 'ws:'
+        this.url = `${wsProtocol}//${apiUrl.host}/ws/predict`
+        return
+      } catch (error) {
+        console.error('Invalid VITE_API_URL; using the current origin:', error)
+      }
+    }
+
+    this.url = `${protocol}://${window.location.host}/ws/predict`
   }
 
   connect(): Promise<void> {

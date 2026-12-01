@@ -2,15 +2,16 @@
 import { render, screen } from '@testing-library/react'
 import { describe, it, expect } from 'vitest'
 import { Header } from './Header'
+import { MemoryRouter } from 'react-router-dom'
 
 describe('Header', () => {
   it('renders title', () => {
-    render(<Header />)
-    expect(screen.getByText('SignSpeak AI')).toBeDefined()
+    render(<MemoryRouter><Header /></MemoryRouter>)
+    expect(screen.getByText('SignBridge')).toBeDefined()
   })
 
   it('renders subtitle', () => {
-    render(<Header />)
-    expect(screen.getByText(/Real-Time Indian Sign Language/)).toBeDefined()
+    render(<MemoryRouter><Header /></MemoryRouter>)
+    expect(screen.getByText(/ISL Accessibility Platform/)).toBeDefined()
   })
 })

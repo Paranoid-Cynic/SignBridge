@@ -32,9 +32,9 @@ describe('TranslationPanel', () => {
     expect(screen.getByText(/Recognition text/)).toBeDefined()
   })
 
-  it('disables speech and save for empty translation', () => {
+  it('disables speech and does not expose a save control', () => {
     render(<TranslationPanel prediction={null} />)
     expect((screen.getByRole('button', { name: /Speak/ }) as HTMLButtonElement).disabled).toBe(true)
-    expect((screen.getByRole('button', { name: /Save/ }) as HTMLButtonElement).disabled).toBe(true)
+    expect(screen.queryByRole('button', { name: /Save/ })).toBeNull()
   })
 })

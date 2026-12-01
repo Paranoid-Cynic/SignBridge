@@ -64,7 +64,7 @@ SignSpeak AI follows a modular, three-tier architecture:
 │  │  │  - GET /api/health                         │    │   │
 │  │  │  - GET /api/model/info                     │    │   │
 │  │  │  - GET /api/labels                         │    │   │
-│  │  │  - POST/GET /api/history                   │    │   │
+│  │  │  - GET/DELETE /api/history                 │    │   │
 │  │  │                                            │    │   │
 │  │  └────────────────────────────────────────────┘    │   │
 │  │                      ↓                              │   │

@@ -53,7 +53,6 @@ export function HumanAnalysisPanel({
             type="checkbox"
             checked={showFaceLandmarks}
             onChange={onToggleFaceLandmarks}
-            disabled={faceState.loading || Boolean(faceState.error)}
           />
           Show face landmarks
         </label>

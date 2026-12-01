@@ -9,15 +9,32 @@ body {
     sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background: #f5f7fa;
+  background: #f4f7f8;
+  color: #13233a;
+}
+
+:root {
+  --navy-950: #0b1f3a;
+  --navy-900: #102a4c;
+  --navy-800: #173b63;
+  --teal-600: #148b8a;
+  --teal-500: #20a39f;
+  --teal-100: #dff3f1;
+  --neutral-100: #f4f7f8;
+  --white: #ffffff;
+  --border: #dde6e8;
+  --muted: #617184;
+  --shadow: 0 12px 32px rgba(11, 31, 58, 0.08);
 }
 
 .app {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  background: #f5f7fa;
+  background: var(--neutral-100);
 }
+
+.app-main { flex: 1; }
 
 .main-content {
   flex: 1;
@@ -47,19 +64,24 @@ body {
 }
 
 .footer {
-  background: #2d3748;
-  color: #cbd5e0;
-  text-align: center;
-  padding: 1.5rem;
+  background: var(--navy-950);
+  color: #dce7ec;
+  padding: 1.25rem;
   font-size: 0.85rem;
 }
 
-.footer p {
-  margin: 0;
+.footer-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
 }
 
+.footer a { color: #b9d6d4; }
+
 .footer a {
-  color: #a0aec0;
   text-decoration: none;
 }
 
@@ -91,4 +113,5 @@ body {
   .container {
     padding: 0;
   }
+  .footer-inner { flex-direction: column; text-align: center; }
 }

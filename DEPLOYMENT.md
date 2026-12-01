@@ -503,9 +503,8 @@ curl https://your-domain/api/labels
 # 3. WebSocket Connection
 wscat -c wss://your-domain/ws/predict
 
-# 4. History Storage
-curl -X POST https://your-domain/api/history \
-  -d '{"text":"Hello"}'
+# 4. Existing history access
+curl https://your-domain/api/history
 
 # 5. Frontend Access
 # Open in browser: https://your-domain/

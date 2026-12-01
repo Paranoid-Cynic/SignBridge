@@ -14,10 +14,15 @@ export function useCamera() {
   const startCamera = useCallback(async () => {
     try {
       setError(null)
+      if (!window.isSecureContext && window.location.hostname !== 'localhost') {
+        setPermission('denied')
+        setError('Camera access requires HTTPS or localhost')
+        return
+      }
       const success = await cameraService.requestAccess()
       if (!success) {
         setPermission('denied')
-        setError('Camera permission denied')
+        setError(cameraService.getLastError() || 'Camera permission denied')
         return
       }
 

@@ -208,11 +208,6 @@ curl http://localhost:8000/api/model/info
 # Labels
 curl http://localhost:8000/api/labels
 
-# History (create)
-curl -X POST http://localhost:8000/api/history \
-  -H "Content-Type: application/json" \
-  -d '{"text":"Hello"}'
-
 # History (get)
 curl http://localhost:8000/api/history
 
@@ -241,7 +236,6 @@ echo '{"frame":"<base64>"}' | send to WebSocket
 - [ ] Delete button works
 - [ ] Clear button works
 - [ ] Speak button speaks
-- [ ] Save button saves to history
 - [ ] Responsive on mobile
 - [ ] Dark mode compatibility (if implemented)
 

@@ -48,24 +48,6 @@ export function TranslationPanel({ prediction }: TranslationPanelProps) {
     }
   }
 
-  const handleSave = async () => {
-    if (!translation.trim()) return
-
-    try {
-      const response = await fetch('/api/history', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: translation }),
-      })
-
-      if (response.ok) {
-        alert('Translation saved!')
-      }
-    } catch (error) {
-      console.error('Save error:', error)
-    }
-  }
-
   return (
     <div className="translation-panel">
       <h2>Translation</h2>
@@ -93,9 +75,6 @@ export function TranslationPanel({ prediction }: TranslationPanelProps) {
           {isSpeaking ? 'Speaking...' : '🔊 Speak'}
         </button>
 
-        <button className="btn btn-primary" onClick={handleSave} disabled={!translation.trim()}>
-          💾 Save
-        </button>
       </div>
 
       {!speechSupported && (

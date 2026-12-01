@@ -32,8 +32,13 @@ class ModelService:
             True if successful, False otherwise
         """
         try:
+            project_root = Path(__file__).resolve().parents[3]
             model_path = Path(settings.model_path)
             metadata_path = Path(settings.model_metadata_path)
+            if not model_path.is_absolute():
+                model_path = project_root / model_path
+            if not metadata_path.is_absolute():
+                metadata_path = project_root / metadata_path
 
             if not model_path.exists():
                 logger.warning(f"Model file not found: {model_path}")

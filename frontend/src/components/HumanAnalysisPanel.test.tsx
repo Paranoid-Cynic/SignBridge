@@ -81,11 +81,12 @@ describe('HumanAnalysisPanel', () => {
   })
 
   it('surfaces a graceful message when face analysis errors out', () => {
+    const onToggleFaceLandmarks = vi.fn()
     render(
       <HumanAnalysisPanel
         faceState={{ ...baseFaceState, error: 'webgl unavailable' }}
         showFaceLandmarks={false}
-        onToggleFaceLandmarks={vi.fn()}
+        onToggleFaceLandmarks={onToggleFaceLandmarks}
         prediction={null}
         modelLoaded
         devMode={false}
@@ -93,7 +94,10 @@ describe('HumanAnalysisPanel', () => {
       />
     )
     expect(screen.getByText('Face analysis unavailable')).toBeDefined()
-    expect(screen.getByRole('checkbox', { name: /Show face landmarks/ })).toHaveProperty('disabled', true)
+    const landmarksCheckbox = screen.getByRole('checkbox', { name: /Show face landmarks/ })
+    expect(landmarksCheckbox).toHaveProperty('disabled', false)
+    fireEvent.click(landmarksCheckbox)
+    expect(onToggleFaceLandmarks).toHaveBeenCalledTimes(1)
   })
 
   it('still renders hands/gesture info from the existing PredictionCard', () => {

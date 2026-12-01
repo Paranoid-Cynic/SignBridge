@@ -8,14 +8,15 @@
   margin: 0;
   font-size: 1rem;
   font-weight: 700;
-  color: #2d3748;
+  color: var(--navy-900);
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
 
 .face-section {
   background: white;
-  border-radius: 8px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
   padding: 1.25rem 1.5rem;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   display: flex;

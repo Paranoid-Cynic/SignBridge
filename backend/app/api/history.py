@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.db.database import get_db
-from app.schemas.prediction import TranslationCreate, TranslationResponse
+from app.schemas.prediction import TranslationResponse
 from app.services.history_service import HistoryService
 
 logger = logging.getLogger(__name__)
@@ -24,18 +24,6 @@ async def get_history(limit: int = 100, db: Session = Depends(get_db)) -> list[T
     except Exception as e:
         logger.error(f"Error fetching history: {e}")
         raise HTTPException(status_code=500, detail="Failed to fetch history")
-
-
-@router.post("", response_model=TranslationResponse)
-async def create_history(
-    translation: TranslationCreate, db: Session = Depends(get_db)
-) -> TranslationResponse:
-    """Create a new translation history entry."""
-    try:
-        return HistoryService.create_history(db, translation)
-    except Exception as e:
-        logger.error(f"Error creating history: {e}")
-        raise HTTPException(status_code=500, detail="Failed to create history")
 
 
 @router.get("/{history_id}", response_model=Optional[TranslationResponse])

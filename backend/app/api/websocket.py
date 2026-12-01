@@ -69,7 +69,12 @@ async def websocket_predict(websocket: WebSocket):
                 # included whenever a hand is detected, even below the commit threshold, so the
                 # user can see what the classifier is reading; only `commit` gates the sentence.
                 if prediction_dict["hands_detected"] == 0:
-                    response = PredictionResponse(type="no_hand")
+                    if prediction_dict.get("type") == "error":
+                        response = PredictionResponse(
+                            type="error", message="Invalid or unreadable frame"
+                        )
+                    else:
+                        response = PredictionResponse(type="no_hand")
                 elif (
                     prediction_dict["confidence"]
                     < inference_service.smoothing.commit_confidence_threshold

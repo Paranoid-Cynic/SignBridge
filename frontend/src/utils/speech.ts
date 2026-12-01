@@ -1,15 +1,19 @@
 // Speech synthesis utilities.
 
 export class SpeechService {
-  private synth: SpeechSynthesis
+  private synth: SpeechSynthesis | null
   private utterance: SpeechSynthesisUtterance | null = null
 
   constructor() {
-    this.synth = window.speechSynthesis
+    this.synth = 'speechSynthesis' in window ? window.speechSynthesis : null
   }
 
   speak(text: string): Promise<void> {
     return new Promise((resolve, reject) => {
+      if (!this.synth) {
+        reject(new Error('Text-to-speech is not supported'))
+        return
+      }
       if (!text.trim()) {
         reject(new Error('Empty text'))
         return
@@ -31,15 +35,15 @@ export class SpeechService {
   }
 
   stop(): void {
-    this.synth.cancel()
+    this.synth?.cancel()
   }
 
   isSupported(): boolean {
-    return 'speechSynthesis' in window
+    return Boolean(this.synth)
   }
 
   isSpeaking(): boolean {
-    return this.synth.speaking
+    return Boolean(this.synth?.speaking)
   }
 }
 

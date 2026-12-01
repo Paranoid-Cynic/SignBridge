@@ -1,25 +1,3 @@
-# SignSpeak AI
-
-Real-Time Indian Sign Language to Text and Speech Translator Using Computer Vision
-
-**Live application:** [https://signspeak-ai-3l17.onrender.com](https://signspeak-ai-3l17.onrender.com)
-
-**Source:** [github.com/arpita1505/SignSpeak-AI](https://github.com/arpita1505/SignSpeak-AI)
-
-**Selected Academic Topic:** Human.js (Face + Hand + Gesture Detection)
-
-> **Verified release (2026-09-01):** the repository includes a real A–Z model trained on the
-> CC0-licensed [RealSign Indian Sign Language Dataset](https://github.com/RealSign62/RealSign-Indian-Sign-Language-Dataset).
-> After global exact deduplication and MediaPipe filtering, the splits contain 16,138 train, 2,179
-> validation, and 4,052 held-out test feature vectors. The selected RBF SVC achieved **0.9055 test
-> accuracy** and **0.8968 macro F1**. This product recognizes isolated static fingerspelling; it is
-> not continuous ISL translation. See `DATASET_CARD.md`, `MODEL_CARD.md`, and
-> `FINAL_VERIFICATION.md` for provenance, limitations, and measured verification.
-
-![License](https://img.shields.io/badge/license-MIT-blue)
-![Python](https://img.shields.io/badge/python-3.9+-blue)
-![TypeScript](https://img.shields.io/badge/typescript-5.0+-blue)
-[![CI/CD Pipeline](https://github.com/arpita1505/SignSpeak-AI/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/arpita1505/SignSpeak-AI/actions/workflows/ci.yml)
 
 ## Overview
 
@@ -40,7 +18,6 @@ The system uses:
 - 🧠 ML-based sign classification
 - 📊 Temporal smoothing for stable predictions
 - 💬 Text-to-speech conversion
-- 💾 Translation history storage
 - 🎨 Responsive modern UI
 - 🐳 Docker containerization
 - ✅ Comprehensive testing suite
@@ -89,7 +66,7 @@ flowchart TD
 
 ### Prerequisites
 
-- Python 3.9+
+- Python 3.11 (Windows setup below)
 - Node.js 18+
 - Webcam access
 - macOS/Linux/Windows
@@ -116,6 +93,57 @@ cd frontend
 npm install
 cd ..
 ```
+
+### Windows 11 setup (PowerShell)
+
+Use Python 3.11 and keep the repository root as the working directory:
+
+```powershell
+py -3.11 -m venv backend\.venv
+backend\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+cd backend
+python -m pip install -e ".[dev]"
+cd ..
+```
+
+Install the frontend dependencies:
+
+```powershell
+cd frontend
+npm install
+cd ..
+```
+
+Create a local environment file:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Keep `MODEL_PATH=artifacts/signspeak_model.joblib` and
+`MODEL_METADATA_PATH=artifacts/model_metadata.json` for a run from the repository root or backend
+folder. The backend resolves these paths against the project root, so the artifact files must remain
+at:
+
+- `artifacts\signspeak_model.joblib`
+- `artifacts\model_metadata.json`
+
+Start two terminals:
+
+```powershell
+# Terminal 1
+cd backend
+..\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+```powershell
+# Terminal 2
+cd frontend
+npm run dev
+```
+
+Open `http://localhost:5173`. Camera access requires `localhost` or HTTPS.
 
 ### Dataset Setup
 
@@ -205,7 +233,6 @@ no localhost production endpoint is configured.
    - **Delete**: Remove last character
    - **Clear**: Clear entire translation
    - **Speak**: Convert text to speech
-   - **Save**: Store translation to history
 
 ## Architecture
 
@@ -338,7 +365,6 @@ GET /api/labels
 #### Translation History
 ```http
 GET /api/history           # List all
-POST /api/history          # Create entry
 DELETE /api/history        # Clear all
 DELETE /api/history/{id}   # Delete one
 ```
@@ -566,8 +592,7 @@ LOG_LEVEL=WARNING
 - ✅ Webcam frames processed locally in browser
 - ✅ Frames transmitted only to backend (not stored)
 - ✅ Raw landmarks not persisted
-- ✅ Translation history contains text only
-- ❌ Optional: Can disable history storage
+- ✅ Previously saved translation history remains available
 
 ### Security Measures
 

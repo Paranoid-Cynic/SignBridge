@@ -5,7 +5,7 @@ import './AboutProject.css'
 export function AboutProject() {
   return (
     <details className="about-project">
-      <summary>About Project / System Information</summary>
+      <summary>About SignBridge / System Information</summary>
 
       <div className="about-project-content">
         <h3>Selected Academic Topic</h3>
@@ -13,7 +13,7 @@ export function AboutProject() {
 
         <h3>Implementation</h3>
         <p>
-          SignSpeak AI applies real-time face and hand analysis to an accessibility-oriented Indian
+          SignBridge applies real-time face and hand analysis to an accessibility-oriented Indian
           Sign Language fingerspelling application. Human.js performs client-side face detection
           and landmark tracking directly in the browser, while MediaPipe extracts hand landmarks
           server-side and a trained machine-learning classifier recognizes isolated A-Z gestures.

@@ -56,13 +56,6 @@ class PredictionResponse(BaseModel):
     top_k: list[TopPrediction] | None = None
 
 
-class TranslationCreate(BaseModel):
-    """Create translation history entry."""
-
-    text: str
-    model_version: str | None = None
-
-
 class TranslationResponse(BaseModel):
     """Translation history response."""
 

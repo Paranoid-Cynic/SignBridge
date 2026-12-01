@@ -1,0 +1,4 @@
+.coming-soon-page { min-height: calc(100vh - 160px); display: grid; place-items: center; padding: 3rem 1rem; background: #f7f9f9; }
+.coming-soon-card { max-width: 620px; padding: 3.5rem; text-align: center; background: white; border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow); }
+.coming-badge { display: inline-block; padding: 0.45rem 0.75rem; border-radius: 20px; background: var(--teal-100); color: var(--teal-600); font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; }
+.coming-soon-card h1 { margin: 1.25rem 0 0.75rem; color: var(--navy-950); font-size: 3rem; }.coming-soon-card p { margin: 0 auto 1.75rem; max-width: 500px; color: var(--muted); line-height: 1.7; }

@@ -1,52 +1,71 @@
 .header {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
-  padding: 2rem 1rem;
-  text-align: center;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  background: rgba(255, 255, 255, 0.96);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  backdrop-filter: blur(12px);
 }
 
-.header-content {
-  max-width: 1200px;
+.navbar {
+  max-width: 1180px;
+  height: 76px;
   margin: 0 auto;
+  padding: 0 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
-.header-title {
-  margin: 0;
-  font-size: 2.5rem;
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: var(--navy-950);
+  text-decoration: none;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--navy-950);
+  color: white;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.brand strong, .brand small { display: block; }
+.brand strong { font-size: 1.08rem; }
+.brand small { color: var(--muted); margin-top: 1px; }
+
+.nav-links { display: flex; align-items: center; gap: 0.35rem; }
+.nav-link {
+  color: #536579;
+  text-decoration: none;
+  padding: 0.65rem 0.85rem;
+  border-radius: 9px;
   font-weight: 700;
-  letter-spacing: -0.5px;
+  font-size: 0.9rem;
+  transition: 180ms ease;
 }
 
-.header-subtitle {
-  margin: 0.5rem 0 0;
-  font-size: 1rem;
-  opacity: 0.95;
-  font-weight: 300;
+.nav-link:hover { background: #edf3f4; color: var(--navy-900); }
+.nav-link.active { background: var(--teal-100); color: var(--teal-600); }
+.nav-coming span {
+  display: block;
+  margin-top: 1px;
+  font-size: 0.62rem;
+  line-height: 1;
+  text-align: center;
+  color: #7c8b99;
 }
 
-.header-topic {
-  margin: 0.35rem 0 0;
-  font-size: 0.8rem;
-  opacity: 0.85;
-  font-weight: 500;
-  letter-spacing: 0.3px;
-}
-
-@media (max-width: 640px) {
-  .header {
-    padding: 1.5rem 1rem;
-  }
-
-  .header-title {
-    font-size: 1.75rem;
-  }
-
-  .header-subtitle {
-    font-size: 0.9rem;
-  }
-
-  .header-topic {
-    font-size: 0.75rem;
-  }
+@media (max-width: 680px) {
+  .navbar { height: auto; min-height: 68px; align-items: flex-start; flex-direction: column; gap: 0.65rem; padding: 0.75rem 1rem; }
+  .brand small { display: none; }
+  .nav-links { width: 100%; overflow-x: auto; }
+  .nav-link { white-space: nowrap; }
 }

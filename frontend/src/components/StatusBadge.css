@@ -73,12 +73,6 @@
   background: #f56565;
 }
 
-.status-info {
-  background: #e6fffa;
-  color: #234e52;
-  font-size: 0.8rem;
-}
-
 @keyframes blink {
   0%,
   100% {

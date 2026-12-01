@@ -38,7 +38,7 @@ spin down after inactivity and can have a cold-start delay.
 - ✅ `backend/app/services/model_service.py` - ML inference
 - ✅ `backend/app/services/smoothing_service.py` - Temporal smoothing
 - ✅ `backend/app/services/inference_service.py` - Pipeline orchestration
-- ✅ `backend/app/services/history_service.py` - Database CRUD
+- ✅ `backend/app/services/history_service.py` - History reads and deletion
 - ✅ `backend/app/api/health.py` - Health/status endpoints
 - ✅ `backend/app/api/history.py` - History REST endpoints
 - ✅ `backend/app/api/websocket.py` - WebSocket handler
