@@ -50,7 +50,7 @@ export function HomePage() {
                 )}
               </div>
               <div className="recognition-result">
-                <small>Detected Sign A</small>
+                <small>Detected Sign</small>
                 <strong>A</strong>
                 <span>Recognition ready</span>
               </div>

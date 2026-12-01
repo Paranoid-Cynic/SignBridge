@@ -12,8 +12,9 @@ describe('HomePage recognition preview', () => {
     )
 
     expect(screen.getByRole('img', { name: 'Indian Sign Language letter A hand gesture' })).toBeDefined()
-    expect(screen.getByText('Detected Sign A')).toBeDefined()
-    expect(screen.getByText('A')).toBeDefined()
+    expect(screen.getByText('Detected Sign')).toBeDefined()
+    expect(screen.queryByText('Detected Sign A')).toBeNull()
+    expect(screen.getByText('A', { selector: '.recognition-result strong' })).toBeDefined()
     expect(screen.getByText('Recognition ready')).toBeDefined()
   })
 })
