@@ -1,6 +1,6 @@
 ## Overview
 
-SignSpeak AI is a full-stack application that recognizes isolated Indian Sign Language (ISL) signs in real-time using your webcam and converts them into text, which can then be spoken aloud using text-to-speech technology. It also demonstrates the academic topic **Human.js (Face + Hand + Gesture Detection)**: client-side face detection/landmarks run alongside the existing server-side hand-tracking and gesture-recognition pipeline, against the same webcam stream.
+SignBridge is a full-stack application that recognizes isolated Indian Sign Language (ISL) signs in real-time using your webcam and converts them into text, which can then be spoken aloud using text-to-speech technology. It also demonstrates the academic topic **Human.js (Face + Hand + Gesture Detection)**: client-side face detection/landmarks run alongside the existing server-side hand-tracking and gesture-recognition pipeline, against the same webcam stream.
 
 The system uses:
 - **Human.js** (client-side, in-browser) for real-time face detection and face landmarks
@@ -74,10 +74,7 @@ flowchart TD
 ### Installation
 
 1. Clone the repository:
-```bash
-git clone https://github.com/arpita1505/SignSpeak-AI.git
-cd SignSpeak-AI
-```
+
 
 2. Backend setup:
 ```bash
@@ -159,13 +156,6 @@ Access: http://localhost:5173
 docker compose up --build
 ```
 
-Access: http://localhost:8000
-
-Production: [https://signspeak-ai-3l17.onrender.com](https://signspeak-ai-3l17.onrender.com)
-
-The Render free instance can spin down when idle, so the first request after inactivity may take
-about a minute. The production frontend uses same-origin HTTPS REST requests and WSS predictions;
-no localhost production endpoint is configured.
 
 ## Usage
 
